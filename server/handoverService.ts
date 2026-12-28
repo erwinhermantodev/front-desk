@@ -4,7 +4,11 @@ import type {
   HandoverResponse,
   NormalizedEvent,
 } from './types.js';
-import { computeShiftWindow, parseEventTimestamp } from './time.js';
+import {
+  computeEventShiftMorningDate,
+  computeShiftWindow,
+  parseEventTimestamp,
+} from './time.js';
 import { parseProseLogs } from './prose.js';
 import { type LlmProvider, OpenRouterLlmProvider } from './llm.js';
 import { verifyAndGroundOutput } from './grounding.js';
@@ -67,10 +71,15 @@ export async function generateHandoverReport(
     }
     const shiftBucket =
       epochMs > window.previousCutoffEpochMs ? 'tonight' : 'earlier';
+    const shiftMorningDate = computeEventShiftMorningDate(
+      epochMs,
+      req.hotel.timezone
+    );
     inScopeEvents.push({
       ...evt,
       epochMs,
       shiftBucket,
+      shiftMorningDate,
     });
   }
 
@@ -162,6 +171,9 @@ export async function generateHandoverReport(
     droppedItemsCount: grounded.droppedItemsCount,
     strippedRefsCount: grounded.strippedRefsCount,
     stateCorrectionsCount: grounded.stateCorrectionsCount,
+    mergedDuplicateRoomsCount: grounded.mergedDuplicateRoomsCount,
+    recoveredOpenEventsCount: grounded.recoveredOpenEventsCount,
+    resolvedThreadCorrectionsCount: grounded.resolvedThreadCorrectionsCount,
     uncitedOpenEventCount: grounded.uncitedOpenEventIds.length,
     citedProseChunkCount: grounded.citedProseChunkCount,
     uncitedProseChunkCount: grounded.uncitedProseChunkIds.length,

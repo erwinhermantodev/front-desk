@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  computeEventShiftMorningDate,
   computeShiftWindow,
   isValidDateOnly,
   isValidTimezone,
@@ -48,5 +49,17 @@ describe('time & shift window utilities', () => {
     expect(parseEventTimestamp('2026-05-29T25:00:00+08:00', '+08:00')).toBeNull();
     expect(parseEventTimestamp('not-a-timestamp', '+08:00')).toBeNull();
     expect(parseEventTimestamp('2026-05-29T01:00:00+25:00', '+08:00')).toBeNull();
+  });
+
+  it('computes the shift morningDate ending at 07:00 local time for each event', () => {
+    const beforeMidnight = parseEventTimestamp('2026-05-28T23:30:00+08:00', '+08:00')!;
+    const earlyMorning = parseEventTimestamp('2026-05-29T06:59:00+08:00', '+08:00')!;
+    const exactCutoff = parseEventTimestamp('2026-05-29T07:00:00+08:00', '+08:00')!;
+    const afterCutoff = parseEventTimestamp('2026-05-29T07:00:01+08:00', '+08:00')!;
+
+    expect(computeEventShiftMorningDate(beforeMidnight, '+08:00')).toBe('2026-05-29');
+    expect(computeEventShiftMorningDate(earlyMorning, '+08:00')).toBe('2026-05-29');
+    expect(computeEventShiftMorningDate(exactCutoff, '+08:00')).toBe('2026-05-29');
+    expect(computeEventShiftMorningDate(afterCutoff, '+08:00')).toBe('2026-05-30');
   });
 });

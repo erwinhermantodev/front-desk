@@ -64,14 +64,29 @@ export function App() {
   const [handover, setHandover] = useState<HandoverResponse | null>(null);
 
   const abortRef = useRef<AbortController | null>(null);
+  const dateCacheRef = useRef<Map<string, HandoverResponse>>(new Map());
 
   const runHandover = useCallback(
-    async (params: {
-      hotel: HotelInfo;
-      events: RawEvent[];
-      proseText: string;
-      morningDate: string;
-    }) => {
+    async (
+      params: {
+        hotel: HotelInfo;
+        events: RawEvent[];
+        proseText: string;
+        morningDate: string;
+      },
+      options?: { bypassCache?: boolean }
+    ) => {
+      if (!options?.bypassCache) {
+        const cached = dateCacheRef.current.get(params.morningDate);
+        if (cached) {
+          abortRef.current?.abort();
+          setError(null);
+          setLoading(false);
+          setHandover(cached);
+          return;
+        }
+      }
+
       abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
@@ -81,6 +96,7 @@ export function App() {
 
       try {
         const result = await fetchHandover(params, controller.signal);
+        dateCacheRef.current.set(params.morningDate, result);
         setHandover(result);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
@@ -146,7 +162,10 @@ export function App() {
       window.location.reload();
       return;
     }
-    runHandover({ hotel, events, proseText, morningDate });
+    runHandover(
+      { hotel, events, proseText, morningDate },
+      { bypassCache: true }
+    );
   };
 
   const handleApplyCustomInput = () => {
@@ -166,15 +185,19 @@ export function App() {
       return;
     }
 
+    dateCacheRef.current.clear();
     setEvents(parsedEvents);
     setProseText(customProseText);
     if (hotel) {
-      runHandover({
-        hotel,
-        events: parsedEvents,
-        proseText: customProseText,
-        morningDate,
-      });
+      runHandover(
+        {
+          hotel,
+          events: parsedEvents,
+          proseText: customProseText,
+          morningDate,
+        },
+        { bypassCache: true }
+      );
     }
   };
 

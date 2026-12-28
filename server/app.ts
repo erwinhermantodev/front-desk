@@ -5,6 +5,7 @@ import express, { type NextFunction, type Request, type Response } from 'express
 import { validateHandoverRequest } from './validation.js';
 import { generateHandoverReport } from './handoverService.js';
 import {
+  DEFAULT_MODEL,
   HandoverGenerationError,
   type LlmProvider,
   OpenRouterLlmProvider,
@@ -56,7 +57,7 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
     res.json({
       ok: true,
       service: 'vouch-night-shift-handover',
-      model: process.env.OPENROUTER_MODEL ?? 'nvidia/nemotron-3.5-super-vl:free',
+      model: process.env.OPENROUTER_MODEL ?? DEFAULT_MODEL,
     });
   });
 

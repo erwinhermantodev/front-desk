@@ -75,6 +75,7 @@ export type ShiftBucket = 'earlier' | 'tonight' | 'unknown_date';
 export interface NormalizedEvent extends RawEvent {
   epochMs: number;
   shiftBucket: 'earlier' | 'tonight';
+  shiftMorningDate: string;
 }
 
 export interface ProseChunk {

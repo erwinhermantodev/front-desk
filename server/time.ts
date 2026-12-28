@@ -144,6 +144,46 @@ export function subtractDaysFromDateOnly(dateOnly: string, days: number): string
   return `${y}-${m}-${day}`;
 }
 
+export function addDaysToDateOnly(dateOnly: string, days: number): string {
+  return subtractDaysFromDateOnly(dateOnly, -days);
+}
+
+/**
+ * Determine which shift's `morningDate` (ending at 07:00 local hotel time) an epoch timestamp belongs to.
+ * Example (timezone +08:00):
+ * - 2026-05-28T23:30:00+08:00 -> "2026-05-29"
+ * - 2026-05-29T06:59:59+08:00 -> "2026-05-29"
+ * - 2026-05-29T07:00:00+08:00 -> "2026-05-29"
+ * - 2026-05-29T07:00:01+08:00 -> "2026-05-30"
+ */
+export function computeEventShiftMorningDate(
+  epochMs: number,
+  timezone: string
+): string {
+  const fixedOffset = parseOffsetMinutes(timezone);
+  const offsetMinutes =
+    fixedOffset !== null
+      ? fixedOffset
+      : getIanaOffsetMinutesAt(epochMs, timezone);
+
+  const localMs = epochMs + offsetMinutes * 60000;
+  const local = new Date(localMs);
+  const y = local.getUTCFullYear();
+  const m = String(local.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(local.getUTCDate()).padStart(2, '0');
+  const localDateOnly = `${y}-${m}-${d}`;
+
+  const hour = local.getUTCHours();
+  const minute = local.getUTCMinutes();
+  const second = local.getUTCSeconds();
+  const ms = local.getUTCMilliseconds();
+
+  const isAfter0700 =
+    hour > 7 || (hour === 7 && (minute > 0 || second > 0 || ms > 0));
+
+  return isAfter0700 ? addDaysToDateOnly(localDateOnly, 1) : localDateOnly;
+}
+
 export interface ShiftWindow {
   morningDate: string;
   previousMorningDate: string;
