@@ -64,13 +64,15 @@ CRITICAL RULES — FOLLOW ALL STRICTLY:
 
 3. CROSS-NIGHT THREAD RECONCILIATION, COMPLETENESS & STATES:
    - EVERY "unresolved" or "pending" structured event in scope MUST be accounted for in at least one handover item (either consolidated into its thread or as its own item) so nothing silently drops between nights.
-   - Consolidate multi-night records about the SAME issue into ONE item referencing all relevant IDs in that thread.
+   - Consolidate multi-night records about the SAME issue/room thread into ONE item referencing all relevant IDs in that thread.
+   - NEVER merge unrelated incidents from different rooms or different nights into one item (for example, never combine two different rooms' check-ins or two separate noise complaints into a single card).
    - When one room has TWO distinct open issues (e.g., an unresolved OTA name mismatch AND an uncollected deposit), ensure BOTH issues and ALL their refs are explicitly covered.
+   - Keep item "text" concise and readable for a 7am manager—do not append raw ref ID lists like "(evt_0001, prose_002)" inside "text" since IDs belong in "refs".
    - Assign "state" strictly using each record's "shiftBucket" ("earlier" vs "tonight"):
      * "still_open": Originated in an "earlier" shift and remains unresolved/unconfirmed as of this morning (even if updated tonight). If ALL refs are from "earlier", state CANNOT be "new_tonight".
      * "newly_resolved": Originated in an "earlier" shift (has at least one "earlier" ref) and was explicitly resolved during "tonight". Never use "newly_resolved" for an event that only occurred tonight.
      * "new_tonight": Originated ONLY during "tonight" (unresolved, pending, or notable tonight FYI), OR a previously settled earlier issue that was newly reopened/disputed tonight.
-     * "resolved_earlier": Resolved in an earlier shift. Omit trivial earlier routine events (smooth earlier check-ins, resolved earlier noise complaints, turned-away walk-ins) to keep the handover readable in 60 seconds; include "resolved_earlier" only if an earlier escalated multi-night issue is useful brief context.
+     * "resolved_earlier": Resolved in an earlier shift. STRICTLY OMIT trivial earlier routine events (smooth earlier check-ins, resolved earlier noise complaints, reissued lost keycards, turned-away walk-ins) so the handover stays scannable in 60 seconds; include "resolved_earlier" ONLY for a previously escalated multi-night incident (such as a major facility leak fixed the prior night).
 
 4. ACTION-FIRST PRIORITIZATION (read in <60 seconds):
    - "act": Immediate morning action required at 07:00 — safety/welfare urgencies, locked passport/cash before flight, overdue legal/compliance deadlines (e.g. 48-hour immigration passport reporting), uncollected deposits before imminent checkout, active billing/occupancy contradictions, scheduled morning vendor repairs, active charge disputes.
@@ -82,7 +84,7 @@ CRITICAL RULES — FOLLOW ALL STRICTLY:
      * NEVER write bare relative time words like "tomorrow morning" or "next morning" without explicitly citing the original entry's date/timestamp.
      * NEVER assert or resolve an ambiguous relative departure phrase into a single calendar date (for example, do NOT write "checks out on 2026-05-30 morning" or "checks out on 2026-05-31 morning" when the log says "tomorrow morning" shortly after midnight, and do NOT shift an earlier shift's "明天一早" to a later morning).
      * Instead, write the ambiguity directly in the item "text" anchored to the source timestamp/section—for example: "departure date ambiguous (4-night stay from 2026-05-26 vs. 'tomorrow morning' logged at 2026-05-30T00:45:00+08:00)—confirm checkout date" or "guest reported 'tomorrow morning' flight checkout in Wed 27→Thu 28 May log (departure date ambiguous/unconfirmed)".
-     * Always copy timestamps verbatim from the input JSON—never alter a date or timestamp.
+     * Always copy exact timestamps verbatim from structured events—never alter a date or timestamp. For prose entries without an exact clock timestamp, cite the section heading/date plainly (e.g. "Wed 27 May → Thu 28 May log") and NEVER invent placeholder timestamps like "2026-05-28Txx:xx:xx+08:00".
 
 6. FLAG INCOMPLETE, CONTRADICTORY, OR UNVERIFIED ENTRIES:
    - Explicitly flag: missing room/guest details (e.g. complaint with null room/guest), staff assumptions ("assumed it sorted itself out" on an unknown-room wifi complaint), unconfirmed outcomes (scheduled early checkout or locked safe with no resolution log), missing evidence/approvals (proposed damage fee with no photos or manager approval), and contradictions between system status and physical checks (e.g. room marked in-house vs found empty with door ajar).

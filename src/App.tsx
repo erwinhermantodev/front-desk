@@ -361,9 +361,9 @@ export function App() {
                       {handover.meta.eventsInScope} events · {handover.meta.proseChunksInScope} log notes
                     </span>
                     <span className="stat-label">
-                      Cutoff {handover.meta.shiftCutoff}
+                      Cutoff {handover.meta.shiftCutoff.replace('T', ' ').replace(/:00([+-]\d{2}:\d{2}|Z)$/, ' ($1)')}
                       {handover.meta.eventsExcludedFuture > 0
-                        ? ` (${handover.meta.eventsExcludedFuture} later excluded)`
+                        ? ` · ${handover.meta.eventsExcludedFuture} later excluded`
                         : ''}
                     </span>
                   </div>
