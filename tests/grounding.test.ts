@@ -112,6 +112,27 @@ describe('verifyAndGroundOutput', () => {
     ).toThrow(HandoverGenerationError);
   });
 
+  it('deterministically corrects misattributed room metadata from cited structured events', () => {
+    const result = verifyAndGroundOutput(
+      {
+        items: [
+          {
+            text: 'Room 112 aircon remains OOO.',
+            priority: 'act',
+            state: 'still_open',
+            refs: ['evt_earlier'],
+            room: '999', // LLM hallucinated wrong room badge; evt_earlier is room 112
+          },
+        ],
+        warnings: [],
+      },
+      sampleEvents,
+      sampleProse
+    );
+
+    expect(result.items[0].room).toBe('112');
+  });
+
   it('warns if a tonight open/pending structured event in scope was omitted', () => {
     const eventsWithTonightOpen: NormalizedEvent[] = [
       ...sampleEvents,

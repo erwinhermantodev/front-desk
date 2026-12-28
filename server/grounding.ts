@@ -126,6 +126,19 @@ export function verifyAndGroundOutput(
       }
     }
 
+    // Deterministically anchor `room` when cited structured events unanimously agree on one room,
+    // preventing room-badge misattribution (e.g. evt_0022 belongs to room 117, never 214).
+    const citedEventRooms = Array.from(
+      new Set(
+        validRefs
+          .map((r) => allowedSources.get(r))
+          .filter((s) => s?.kind === 'event' && s.room)
+          .map((s) => s!.room as string)
+      )
+    );
+    const groundedRoom =
+      citedEventRooms.length === 1 ? citedEventRooms[0] : rawItem.room;
+
     groundedItems.push({
       originalIndex: idx,
       item: {
@@ -133,7 +146,7 @@ export function verifyAndGroundOutput(
         priority: rawItem.priority,
         state,
         refs: validRefs,
-        ...(rawItem.room !== undefined ? { room: rawItem.room } : {}),
+        ...(groundedRoom !== undefined ? { room: groundedRoom } : {}),
         ...(rawItem.category ? { category: rawItem.category } : {}),
       },
     });
