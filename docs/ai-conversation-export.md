@@ -76,4 +76,25 @@ Linked `front-desk`, set `OPENROUTER_API_KEY` as a Production secret, anchored a
 > iya *(confirmed applying the 3 UI & FYI polish tweaks)*
 
 ### Turn 8 — AI Assistant (13:16 – 13:17)
-Reviewed the live UI screenshot, confirmed all `BRIEF.md` criteria were satisfied, and shipped the final polish (`5323cc4`: stop merging unrelated rooms/nights in FYI, eliminate synthetic `Txx:xx:xx` timestamps, tidy header Cutoff label). Re-verified `HTTP 200` live on `https://front-desk-dusky.vercel.app/handover` (15 clean grounded items, 19/19 Vitest tests passing).
+Reviewed the live UI screenshot, confirmed all `BRIEF.md` criteria were satisfied, and shipped the final polish (`5323cc4`: stop merging unrelated rooms/nights in FYI, eliminate synthetic `Txx:xx:xx` timestamps, tidy header Cutoff label).
+
+---
+
+### Turn 9 — Engineer (13:42 – 13:45)
+> *(Chose Option 2 — run a live stress-test & QA check)*  
+> nomor 2 *(Repeat Consistency Check: 2 identical live runs for `2026-05-30`)*  
+> iya boleh *(approved general prose-recall fix & re-verification)*
+
+### Turn 9 — AI Assistant (13:43 – 13:46)
+Ran 2 sequential live requests against `https://front-desk-dusky.vercel.app/handover`:
+- Both runs matched 100% on `sources` (`25/25`, `stateDrifts=0`, `presenceDrifts=0`), **but caught a real regression**: `prose_010` (Room 208 Simplified Chinese locked safe) was dropped in both runs because free-text prose lacks a JSON `status` field.
+- Shipped a general fix (`11c4cf9`): require unresolved prose incidents in any language to stay open until explicitly resolved + log `citedProseChunkCount` in `server/grounding.ts`.
+
+---
+
+### Turn 10 — Engineer (13:51)
+> use this key `sk-or-v1-••••••••`  
+> and use free model please
+
+### Turn 10 — AI Assistant (13:52 – 14:00)
+When re-running the repeat check, caught that the initial OpenRouter key had hit its `$0.08` free starter ceiling (`HTTP 402`). Benchmarked all `:free` OpenRouter models: reasoning models initially timed out (>45s) until passing `reasoning: { enabled: false }`, unlocking **`nvidia/nemotron-3.5-super-vl:free`** at `$0` cost with `stateDrifts=0`, `has208=true`, and `has214=true` (`9a1006e`). Also spotted a room-badge misattribution on Run 1 (`evt_0022` Room 117 tagged as `214`) and locked it down deterministically in `server/grounding.ts` + unit test (**20/20 Vitest tests passing**).
