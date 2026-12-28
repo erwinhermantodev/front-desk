@@ -63,7 +63,8 @@ CRITICAL RULES — FOLLOW ALL STRICTLY:
    - Do not fabricate resolutions: if an earlier urgent issue (like a locked safe, early checkout request, OTA mismatch, or unpaid deposit) has no later resolution record, treat it as still open / unconfirmed.
 
 3. CROSS-NIGHT THREAD RECONCILIATION, COMPLETENESS & STATES:
-   - EVERY "unresolved" or "pending" structured event in scope MUST be accounted for in at least one handover item (either consolidated into its thread or as its own item) so nothing silently drops between nights.
+   - EVERY unresolved, pending, or unconfirmed issue in scope — from BOTH structured events AND free-text prose logs (in ANY language, including non-English entries) — MUST be accounted for in at least one handover item so nothing silently drops between nights.
+   - Free-text prose entries do not carry a JSON "status" field: treat any operational problem reported in prose (e.g. locked safe/passport/cash, billing or occupancy discrepancy, maintenance issue, unverified complaint) as STILL OPEN unless a later record explicitly confirms resolution. NEVER drop an unresolved prose incident because it came from an earlier shift or another language.
    - Consolidate multi-night records about the SAME issue/room thread into ONE item referencing all relevant IDs in that thread.
    - NEVER merge unrelated incidents from different rooms or different nights into one item (for example, never combine two different rooms' check-ins or two separate noise complaints into a single card).
    - When one room has TWO distinct open issues (e.g., an unresolved OTA name mismatch AND an uncollected deposit), ensure BOTH issues and ALL their refs are explicitly covered.
@@ -72,7 +73,7 @@ CRITICAL RULES — FOLLOW ALL STRICTLY:
      * "still_open": Originated in an "earlier" shift and remains unresolved/unconfirmed as of this morning (even if updated tonight). If ALL refs are from "earlier", state CANNOT be "new_tonight".
      * "newly_resolved": Originated in an "earlier" shift (has at least one "earlier" ref) and was explicitly resolved during "tonight". Never use "newly_resolved" for an event that only occurred tonight.
      * "new_tonight": Originated ONLY during "tonight" (unresolved, pending, or notable tonight FYI), OR a previously settled earlier issue that was newly reopened/disputed tonight.
-     * "resolved_earlier": Resolved in an earlier shift. STRICTLY OMIT trivial earlier routine events (smooth earlier check-ins, resolved earlier noise complaints, reissued lost keycards, turned-away walk-ins) so the handover stays scannable in 60 seconds; include "resolved_earlier" ONLY for a previously escalated multi-night incident (such as a major facility leak fixed the prior night).
+     * "resolved_earlier": Explicitly resolved in an earlier shift. STRICTLY OMIT trivial earlier *explicitly resolved* routine events (smooth earlier check-ins, resolved earlier noise complaints, reissued lost keycards, turned-away walk-ins) so the handover stays scannable in 60 seconds; include "resolved_earlier" ONLY for a previously escalated multi-night incident (such as a major facility leak fixed the prior night).
 
 4. ACTION-FIRST PRIORITIZATION (read in <60 seconds):
    - "act": Immediate morning action required at 07:00 — safety/welfare urgencies, locked passport/cash before flight, overdue legal/compliance deadlines (e.g. 48-hour immigration passport reporting), uncollected deposits before imminent checkout, active billing/occupancy contradictions, scheduled morning vendor repairs, active charge disputes.

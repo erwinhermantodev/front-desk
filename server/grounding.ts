@@ -30,6 +30,8 @@ export interface GroundingResult {
   strippedRefsCount: number;
   stateCorrectionsCount: number;
   uncitedOpenEventIds: string[];
+  citedProseChunkCount: number;
+  uncitedProseChunkIds: string[];
 }
 
 /**
@@ -217,6 +219,11 @@ export function verifyAndGroundOutput(
     );
   }
 
+  const uncitedProseChunkIds = inScopeProse
+    .filter((p) => !sources[p.id])
+    .map((p) => p.id);
+  const citedProseChunkCount = inScopeProse.length - uncitedProseChunkIds.length;
+
   // Deduplicate warnings while preserving order
   const uniqueWarnings = Array.from(new Set(warnings.map((w) => w.trim()).filter(Boolean)));
 
@@ -228,5 +235,7 @@ export function verifyAndGroundOutput(
     strippedRefsCount,
     stateCorrectionsCount,
     uncitedOpenEventIds,
+    citedProseChunkCount,
+    uncitedProseChunkIds,
   };
 }

@@ -163,6 +163,8 @@ export async function generateHandoverReport(
     strippedRefsCount: grounded.strippedRefsCount,
     stateCorrectionsCount: grounded.stateCorrectionsCount,
     uncitedOpenEventCount: grounded.uncitedOpenEventIds.length,
+    citedProseChunkCount: grounded.citedProseChunkCount,
+    uncitedProseChunkCount: grounded.uncitedProseChunkIds.length,
     durationMs,
   });
 

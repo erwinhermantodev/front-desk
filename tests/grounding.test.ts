@@ -146,5 +146,7 @@ describe('verifyAndGroundOutput', () => {
 
     expect(result.uncitedOpenEventIds).toContain('evt_tonight_open');
     expect(result.warnings.some((w) => w.includes('evt_tonight_open'))).toBe(true);
+    expect(result.citedProseChunkCount).toBe(1);
+    expect(result.uncitedProseChunkIds).toEqual([]);
   });
 });
