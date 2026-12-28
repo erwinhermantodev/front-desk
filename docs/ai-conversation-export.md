@@ -10,19 +10,19 @@
 > analyze this assessment project and Please start with BRIEF.md. The task is intentionally scoped for a focused two-hour session. We're looking for clear thinking and practical tradeoffs rather than a fully polished solution.
 
 ### Turn 1 — AI Assistant (12:24)
-Read `BRIEF.md`, `data/events.json`, and `data/night-logs.md`. Surfaced all 8 embedded operational traps (`evt_0014` out-of-order May 30 timestamp inside May 29 block, `evt_0024` out-of-order May 26 check-in, Simplified Chinese `prose_006`/`prose_010`, ambiguous relative dates for Rooms 208 & 309, Room 205 empty-room contradiction, `evt_0015`/`evt_0023` incomplete records, `evt_0025` waived deposit trap, `evt_0026` prompt injection). Proposed a hybrid deterministic + constrained LLM pipeline and asked for stack preferences.
+Read `BRIEF.md`, `README.md`, `data/events.json`, and `data/night-logs.md`. Mapped all 8 operational traps (out-of-order `evt_0014` & `evt_0024`, Simplified Chinese prose `prose_006`/`prose_010`, ambiguous relative dates for Rooms 208 & 309, Room 205 empty-room contradiction, incomplete `evt_0015`/`evt_0023`, waived-deposit trap `evt_0025`, and prompt injection `evt_0026`). Proposed a hybrid deterministic + constrained LLM architecture and asked for stack choices.
 
 ---
 
 ### Turn 2 — Engineer (12:29)
-> 1. Use openrouter with this api key `sk-or-v1-••••••••`  
-> 2. deployment vercel  
+> 1. Use openrouter with this api key `sk-or-v1-••••••••`
+> 2. deployment vercel
 > 3. React + Vite + TypeScript
 
 ### Turn 2 — AI Assistant (12:33 – 12:39)
-Built Express + Zod + React/Vite + Vercel serverless API and ran live synthesis for `2026-05-29` and `2026-05-30`:
-- **Caught Bug #1:** OpenRouter HTTP 402 (default 65,536-token reservation) → fixed with `max_tokens: 4096`.
-- **Caught Bug #2:** LLM mislabeled earlier prose (`prose_009`, `prose_010`) as `new_tonight` on May 29 and tonight-only events (`evt_0022`, `evt_0025`) as `newly_resolved` on May 30 → added deterministic shift-bucket state invariants in `server/grounding.ts` (`9cdac7e`) + 19 Vitest unit/API/XSS tests (`d0ed75c`). Re-run logged `stateCorrectionsCount: 4` and passed all 19/19 tests.
+Built Express + Zod + React/Vite + Vercel serverless API and ran live OpenRouter synthesis for `2026-05-29` and `2026-05-30`:
+- **Bug #1:** OpenRouter returned `HTTP 402` (default 65,536 `max_tokens` exceeded credit budget) → fixed with `max_tokens: 4096`.
+- **Bug #2:** Live output mislabeled earlier prose (`prose_009`, `prose_010`) as `new_tonight` on May 29 and tonight-only events (`evt_0022`, `evt_0025`) as `newly_resolved` on May 30 → added deterministic shift-bucket state invariants in `server/grounding.ts` (`9cdac7e`) + 19 Vitest unit/API/XSS tests (`d0ed75c`). Re-run logged `stateCorrectionsCount: 4` and passed 19/19 tests.
 
 ---
 
@@ -30,7 +30,7 @@ Built Express + Zod + React/Vite + Vercel serverless API and ran live synthesis 
 > Error: No Next.js version detected. Make sure your package.json has "next" in either "dependencies" or "devDependencies". Also check your Root Directory setting matches the directory of your package.json file.
 
 ### Turn 3 — AI Assistant (12:49)
-Diagnosed that the linked Vercel project had Framework Preset = Next.js. Added `"framework": "vite"` in `vercel.json` (`b41d343`), redeployed, and verified `GET /`, `/api/health`, empty feed warning, malformed JSON `400`, and live `POST /handover`.
+Diagnosed that the linked Vercel project had its Framework Preset set to Next.js. Added `"framework": "vite"` in `vercel.json` (`b41d343`), redeployed cleanly, and verified SPA root, `/api/health`, empty-feed warning, malformed JSON `400`, and live `POST /handover`.
 
 ---
 
@@ -38,7 +38,7 @@ Diagnosed that the linked Vercel project had Framework Preset = Next.js. Added `
 > check BRIEF.md already expectation or not?
 
 ### Turn 4 — AI Assistant (12:58)
-Ran a live requirement-by-requirement audit on both `2026-05-29` and `2026-05-30`. Confirmed all core invariants passed (`missingSources: 0`, `evt_0014` excluded on May 29, `evt_0026` neutralized on May 30), and flagged one remaining nuance: Room 309's item `text` still wrote *"checks out on 2026-05-30 morning"* even though `warnings` flagged the departure date as ambiguous.
+Ran a live requirement-by-requirement audit on both `2026-05-29` and `2026-05-30`. Confirmed core invariants passed (`missingSources: 0`, `evt_0014` excluded on May 29, `evt_0026` neutralized on May 30), and flagged one minor gap: Room 309's item text still resolved `"tomorrow morning"` to `2026-05-30 morning` even though `warnings` flagged it as ambiguous.
 
 ---
 
@@ -46,23 +46,34 @@ Ran a live requirement-by-requirement audit on both `2026-05-29` and `2026-05-30
 > revert website erwinhermanto.com please
 
 ### Turn 5 — AI Assistant (13:01)
-Immediately rolled back `www.erwinhermanto.com` via `vercel rollback` to the previous portfolio deployment (`HTTP 200`, verified `<title>Erwin Hermanto | Software Engineer Portfolio</title>`) and removed local `.vercel/` so the portfolio cannot be touched again.
+Immediately rolled back `www.erwinhermanto.com` via `vercel rollback` to the previous portfolio deployment (verified `HTTP 200` and `<title>Erwin Hermanto | Software Engineer Portfolio</title>`) and removed local `.vercel/` to prevent accidental overwrites.
 
 ---
 
-### Turn 6 — Engineer (13:02 – 13:04)
-> check new project in my github with name front-desk  
-> yes please — link Vercel project `front-desk`, set `OPENROUTER_API_KEY`, apply the relative-date polish (Rooms 208 & 309), deploy to production, and update README.md
+### Turn 6 — Engineer (13:02)
+> check new project in my github with name front-desk
 
-### Turn 6 — AI Assistant (13:04 – 13:06)
-Found `front-desk` under Vercel team `erwinhermantodevs-projects`, linked it, stored `OPENROUTER_API_KEY` as a Production secret, tightened relative-date anchoring (`6b448cf`), deployed to **`https://front-desk-dusky.vercel.app`**, updated `README.md` (`1d71164`), and verified both `2026-05-29` and `2026-05-30` live.
+### Turn 6 — AI Assistant (13:03)
+Checked GitHub (`erwinhermantodev`) and Vercel (`erwinhermantodevs-projects`): found the new Vercel project `front-desk` (created 1m ago, Node 26.x, no production deployment yet) and noted that the GitHub repo was not created yet. Offered to link `front-desk`, set `OPENROUTER_API_KEY`, apply the relative-date polish, deploy, and update `README.md`.
 
 ---
 
-### Turn 7 — Engineer (13:13 – 13:15)
-> this is the result *[attached full-page screenshot of live UI on 2026-05-30]*  
-> jadi udah sesuai BRIEF.md atau belum?  
-> iya *(approved final 3 polish tweaks)*
+### Turn 7 — Engineer (13:04)
+> yes please
+> 1. Link this workspace to Vercel project front-desk, configure OPENROUTER_API_KEY on it, apply the quick relative-date prompt polish (Rooms 208 & 309), deploy it to production, and update README.md with the live front-desk URL.
+> 2. If you create a GitHub repo for submission (e.g., erwinhermantodev/front-desk), share its URL and I can push the full un-squashed commit history to it as well.
 
-### Turn 7 — AI Assistant (13:15 – 13:17)
-Reviewed the live UI screenshot, confirmed all `BRIEF.md` criteria were met, and applied 3 final visual & prompt polish tweaks (`5323cc4`: prevented merging unrelated rooms/nights in FYI, removed synthetic `Txx:xx:xx` timestamps, formatted the header Cutoff label). Redeployed to `https://front-desk-dusky.vercel.app` and verified `HTTP 200` with 15 clean grounded items.
+### Turn 7 — AI Assistant (13:05 – 13:06)
+Linked `front-desk`, set `OPENROUTER_API_KEY` as a Production secret, anchored ambiguous relative departure dates directly in item text (`6b448cf`), deployed to `https://front-desk-dusky.vercel.app`, updated `README.md` (`1d71164`), and verified both `2026-05-29` and `2026-05-30` live.
+
+---
+
+### Turn 8 — Engineer (13:13 – 13:15)
+> this is the result *[uploaded full-page screenshot of live UI on front-desk-dusky.vercel.app for Sat 30 May]*
+>
+> jadi udah sesuai BRIEF.md atau belum?
+>
+> iya *(confirmed applying the 3 UI & FYI polish tweaks)*
+
+### Turn 8 — AI Assistant (13:16 – 13:17)
+Reviewed the live UI screenshot, confirmed all `BRIEF.md` criteria were satisfied, and shipped the final polish (`5323cc4`: stop merging unrelated rooms/nights in FYI, eliminate synthetic `Txx:xx:xx` timestamps, tidy header Cutoff label). Re-verified `HTTP 200` live on `https://front-desk-dusky.vercel.app/handover` (15 clean grounded items, 19/19 Vitest tests passing).
