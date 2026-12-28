@@ -31,9 +31,15 @@ npm test
 npm run build
 ```
 
+## Live Deployment
+
+- **Browser View:** `https://www.erwinhermanto.com`
+- **API Endpoint:** `POST https://www.erwinhermanto.com/handover`
+- **Health Check:** `GET https://www.erwinhermanto.com/api/health`
+
 ## Sample `curl` Commands
 
-Generate a handover for **30 May 2026** using the provided dataset (replace `BASE_URL` with `http://localhost:3001` or your deployed Vercel URL):
+Generate a handover for **30 May 2026** using the provided dataset against the deployed API:
 
 ```bash
 node -e "
@@ -46,7 +52,7 @@ console.log(JSON.stringify({
   proseText,
   morningDate: '2026-05-30'
 }));
-" | curl -sS -X POST "$BASE_URL/handover" \
+" | curl -sS -X POST "https://www.erwinhermanto.com/handover" \
   -H "Content-Type: application/json" \
   --data-binary @- | jq .
 ```
@@ -54,7 +60,7 @@ console.log(JSON.stringify({
 Empty feed check (returns warning rather than claiming all clear):
 
 ```bash
-curl -sS -X POST "$BASE_URL/handover" \
+curl -sS -X POST "https://www.erwinhermanto.com/handover" \
   -H "Content-Type: application/json" \
   -d '{
     "hotel": { "id": "lumen-sg", "name": "Lumen Boutique Hotel", "timezone": "+08:00" },
