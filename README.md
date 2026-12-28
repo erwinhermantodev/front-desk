@@ -33,9 +33,9 @@ npm run build
 
 ## Live Deployment
 
-- **Browser View:** `https://www.erwinhermanto.com`
-- **API Endpoint:** `POST https://www.erwinhermanto.com/handover`
-- **Health Check:** `GET https://www.erwinhermanto.com/api/health`
+- **Browser View:** `https://front-desk-dusky.vercel.app`
+- **API Endpoint:** `POST https://front-desk-dusky.vercel.app/handover`
+- **Health Check:** `GET https://front-desk-dusky.vercel.app/api/health`
 
 ## Sample `curl` Commands
 
@@ -52,7 +52,7 @@ console.log(JSON.stringify({
   proseText,
   morningDate: '2026-05-30'
 }));
-" | curl -sS -X POST "https://www.erwinhermanto.com/handover" \
+" | curl -sS -X POST "https://front-desk-dusky.vercel.app/handover" \
   -H "Content-Type: application/json" \
   --data-binary @- | jq .
 ```
@@ -60,7 +60,7 @@ console.log(JSON.stringify({
 Empty feed check (returns warning rather than claiming all clear):
 
 ```bash
-curl -sS -X POST "https://www.erwinhermanto.com/handover" \
+curl -sS -X POST "https://front-desk-dusky.vercel.app/handover" \
   -H "Content-Type: application/json" \
   -d '{
     "hotel": { "id": "lumen-sg", "name": "Lumen Boutique Hotel", "timezone": "+08:00" },
