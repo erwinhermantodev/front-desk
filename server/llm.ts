@@ -150,42 +150,69 @@ export function buildUserPrompt(input: LlmSynthesisInput): string {
 
 function extractJsonText(rawContent: string): string {
   const trimmed = rawContent.trim();
-  const fenceMatch = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(trimmed);
+  const fenceMatch = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(trimmed);
   if (fenceMatch) return fenceMatch[1].trim();
+  const firstBrace = trimmed.indexOf('{');
+  const lastBrace = trimmed.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    return trimmed.slice(firstBrace, lastBrace + 1);
+  }
   return trimmed;
 }
+
+const DEFAULT_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+const DEFAULT_FALLBACK_MODELS = [
+  'nvidia/nemotron-3.5-lightning:free',
+  'google/gemma-4-26b-a4b-it:free',
+];
 
 export class OpenRouterLlmProvider implements LlmProvider {
   public readonly modelName: string;
   private readonly apiKey: string;
   private readonly baseUrl: string;
   private readonly timeoutMs: number;
+  private readonly fallbackModels: string[];
 
   constructor(options?: {
     apiKey?: string;
     model?: string;
+    fallbackModels?: string[];
     baseUrl?: string;
     timeoutMs?: number;
   }) {
     this.apiKey = options?.apiKey ?? process.env.OPENROUTER_API_KEY ?? '';
     this.modelName =
-      options?.model ?? process.env.OPENROUTER_MODEL ?? 'openai/gpt-4.1-mini';
+      options?.model ?? process.env.OPENROUTER_MODEL ?? DEFAULT_MODEL;
+    this.fallbackModels = options?.fallbackModels ?? DEFAULT_FALLBACK_MODELS;
     this.baseUrl =
       options?.baseUrl ?? 'https://openrouter.ai/api/v1/chat/completions';
     this.timeoutMs = options?.timeoutMs ?? 45_000;
   }
 
-  async generateHandover(input: LlmSynthesisInput): Promise<RawLlmOutput> {
-    if (!this.apiKey) {
-      throw new HandoverGenerationError(
-        'OPENROUTER_API_KEY is not configured on the server',
-        503,
-        'MISSING_API_KEY'
-      );
-    }
-
+  private async invokeSingleModel(
+    model: string,
+    input: LlmSynthesisInput
+  ): Promise<RawLlmOutput> {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    const requestBody: Record<string, unknown> = {
+      model,
+      temperature: 0,
+      max_tokens: 4096,
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: buildUserPrompt(input) },
+      ],
+    };
+
+    // Disable slow reasoning traces on Nemotron free models for fast, deterministic JSON synthesis
+    if (/nemotron/i.test(model)) {
+      requestBody.reasoning = { enabled: false };
+    }
+    if (!/nemotron-3\.5-lightning/i.test(model)) {
+      requestBody.response_format = { type: 'json_object' };
+    }
 
     try {
       const response = await fetch(this.baseUrl, {
@@ -193,26 +220,17 @@ export class OpenRouterLlmProvider implements LlmProvider {
         headers: {
           Authorization: `Bearer ${this.apiKey}`,
           'Content-Type': 'application/json',
-          'HTTP-Referer': 'https://vouch-handover.vercel.app',
+          'HTTP-Referer': 'https://front-desk-dusky.vercel.app',
           'X-Title': 'Vouch Night-Shift Handover',
         },
-        body: JSON.stringify({
-          model: this.modelName,
-          temperature: 0,
-          max_tokens: 4096,
-          response_format: { type: 'json_object' },
-          messages: [
-            { role: 'system', content: SYSTEM_PROMPT },
-            { role: 'user', content: buildUserPrompt(input) },
-          ],
-        }),
+        body: JSON.stringify(requestBody),
         signal: controller.signal,
       });
 
       if (!response.ok) {
         const bodySnippet = await response.text().catch(() => '');
         throw new HandoverGenerationError(
-          `OpenRouter API returned HTTP ${response.status}: ${bodySnippet.slice(0, 300)}`,
+          `OpenRouter API (${model}) returned HTTP ${response.status}: ${bodySnippet.slice(0, 300)}`,
           502,
           'UPSTREAM_HTTP_ERROR'
         );
@@ -225,7 +243,7 @@ export class OpenRouterLlmProvider implements LlmProvider {
       const content = data.choices?.[0]?.message?.content;
       if (!content || typeof content !== 'string') {
         throw new HandoverGenerationError(
-          'OpenRouter returned an empty response body',
+          `OpenRouter (${model}) returned an empty response body`,
           502,
           'EMPTY_UPSTREAM_RESPONSE'
         );
@@ -236,7 +254,7 @@ export class OpenRouterLlmProvider implements LlmProvider {
         parsedJson = JSON.parse(extractJsonText(content));
       } catch {
         throw new HandoverGenerationError(
-          'Model response was not valid JSON',
+          `Model (${model}) response was not valid JSON`,
           502,
           'INVALID_MODEL_JSON'
         );
@@ -245,7 +263,7 @@ export class OpenRouterLlmProvider implements LlmProvider {
       const validated = llmOutputSchema.safeParse(parsedJson);
       if (!validated.success) {
         throw new HandoverGenerationError(
-          `Model output failed schema validation: ${validated.error.issues
+          `Model (${model}) output failed schema validation: ${validated.error.issues
             .map((i) => `${i.path.join('.')}: ${i.message}`)
             .join('; ')}`,
           502,
@@ -258,18 +276,50 @@ export class OpenRouterLlmProvider implements LlmProvider {
       if (err instanceof HandoverGenerationError) throw err;
       if (err instanceof Error && err.name === 'AbortError') {
         throw new HandoverGenerationError(
-          `Model request timed out after ${this.timeoutMs}ms`,
+          `Model (${model}) request timed out after ${this.timeoutMs}ms`,
           504,
           'UPSTREAM_TIMEOUT'
         );
       }
       throw new HandoverGenerationError(
-        `Model invocation failed: ${err instanceof Error ? err.message : String(err)}`,
+        `Model (${model}) invocation failed: ${err instanceof Error ? err.message : String(err)}`,
         502,
         'UPSTREAM_NETWORK_ERROR'
       );
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  async generateHandover(input: LlmSynthesisInput): Promise<RawLlmOutput> {
+    if (!this.apiKey) {
+      throw new HandoverGenerationError(
+        'OPENROUTER_API_KEY is not configured on the server',
+        503,
+        'MISSING_API_KEY'
+      );
+    }
+
+    const candidates = Array.from(
+      new Set([this.modelName, ...this.fallbackModels])
+    );
+
+    let lastError: HandoverGenerationError | null = null;
+    for (const model of candidates) {
+      try {
+        return await this.invokeSingleModel(model, input);
+      } catch (err) {
+        lastError =
+          err instanceof HandoverGenerationError
+            ? err
+            : new HandoverGenerationError(
+                err instanceof Error ? err.message : String(err),
+                502,
+                'UPSTREAM_NETWORK_ERROR'
+              );
+      }
+    }
+
+    throw lastError!;
   }
 }

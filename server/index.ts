@@ -25,6 +25,6 @@ app.listen(PORT, () => {
   logStructured('info', 'Server listening', {
     stage: 'startup',
     port: PORT,
-    model: process.env.OPENROUTER_MODEL ?? 'openai/gpt-4.1-mini',
+    model: process.env.OPENROUTER_MODEL ?? 'nvidia/nemotron-3.5-super-vl:free',
   });
 });
