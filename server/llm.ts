@@ -78,9 +78,11 @@ CRITICAL RULES — FOLLOW ALL STRICTLY:
    - "fyi": Informational / resolved items the morning team should know so they don't make mistakes (e.g. newly resolved leak, prepaid rate plan where deposit is intentionally waived so staff don't charge it by mistake, front desk parcel, routine resolved tonight noise/check-in, daytime equipment note).
 
 5. RELATIVE DATES & AMBIGUITY (CRITICAL):
-   - NEVER write bare relative time words like "tomorrow morning" or "next morning" in item text as if they refer to the day after morningDate.
-   - ALWAYS anchor relative dates to the exact original entry date/timestamp (copied verbatim from the input JSON — never alter a date or timestamp!).
-   - Whenever an entry uses a relative departure phrase (e.g. "tomorrow morning" logged at 00:45 on 2026-05-30, or "明天一早" logged during Wed 27 May → Thu 28 May), do NOT assert a single resolved departure date — explicitly cite the original entry date/timestamp, note any conflicting stay-length clues, and flag the departure date as ambiguous to verify.
+   - In BOTH item "text" AND "warnings":
+     * NEVER write bare relative time words like "tomorrow morning" or "next morning" without explicitly citing the original entry's date/timestamp.
+     * NEVER assert or resolve an ambiguous relative departure phrase into a single calendar date (for example, do NOT write "checks out on 2026-05-30 morning" or "checks out on 2026-05-31 morning" when the log says "tomorrow morning" shortly after midnight, and do NOT shift an earlier shift's "明天一早" to a later morning).
+     * Instead, write the ambiguity directly in the item "text" anchored to the source timestamp/section—for example: "departure date ambiguous (4-night stay from 2026-05-26 vs. 'tomorrow morning' logged at 2026-05-30T00:45:00+08:00)—confirm checkout date" or "guest reported 'tomorrow morning' flight checkout in Wed 27→Thu 28 May log (departure date ambiguous/unconfirmed)".
+     * Always copy timestamps verbatim from the input JSON—never alter a date or timestamp.
 
 6. FLAG INCOMPLETE, CONTRADICTORY, OR UNVERIFIED ENTRIES:
    - Explicitly flag: missing room/guest details (e.g. complaint with null room/guest), staff assumptions ("assumed it sorted itself out" on an unknown-room wifi complaint), unconfirmed outcomes (scheduled early checkout or locked safe with no resolution log), missing evidence/approvals (proposed damage fee with no photos or manager approval), and contradictions between system status and physical checks (e.g. room marked in-house vs found empty with door ajar).
